@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Verification Dashboard{% endblock %}
+{% block content %}
+
+{% set status_color = {'Verified': '#1F7A5C', 'Needs Review': '#B5750F', 'Rejected': '#A93226', 'Pending': '#A93226'} %}
+{% set ring_color = status_color.get(result.status, '#A93226') %}
+{% set circumference = 289.0 %}
+{% set dash = (result.overall_score / 100.0) * circumference %}
+
+<div class="card">
+  <div class="cert-head">
+    <div>
+      <div class="eyebrow">Step 3 of 3 &middot; Verification dashboard</div>
+      <h1 class="doc-title" style="margin-bottom:10px;">{{ seller.name }}</h1>
+      <span class="status-pill {{ result.status|replace(' ', '-') }}">{{ result.status }}</span>
+      <div class="ids">
+        <div>Seller ID &nbsp;{{ seller.seller_id }}</div>
+        <div>Reference ID &nbsp;{{ xml.reference_id or '—' }}</div>
+        <div>Registered &nbsp;{{ seller.registration_date.strftime('%d %b %Y, %H:%M') }} UTC</div>
+      </div>
+    </div>
+
+    <div class="seal">
+      <svg viewBox="0 0 100 100" width="100" height="100">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#E4DCC4" stroke-width="1"/>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="{{ ring_color }}" stroke-width="2.5"
+                stroke-dasharray="{{ dash }} 289" stroke-linecap="round"
+                transform="rotate(-90 50 50)"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#E4DCC4" stroke-width="0.75"/>
+        <path id="sealArc" d="M 15,50 A 35,35 0 1,1 85,50" fill="none"/>
+        <text font-family="IBM Plex Mono, monospace" font-size="5.2" letter-spacing="1.5" fill="#8A8060">
+          <textPath href="#sealArc" startOffset="50%" text-anchor="middle">SELLER &middot; VERIFICATION</textPath>
+        </text>
+        <text x="50" y="53" text-anchor="middle" class="pct" font-size="17">{{ result.overall_score }}%</text>
+      </svg>
+      <div class="label" style="color: {{ ring_color }};">{{ result.status }}</div>
+    </div>
+  </div>
+
+  <div class="section-title">Registration vs. Aadhaar Offline e-KYC</div>
+  <table class="ledger">
+    <thead>
+      <tr><th>Field</th><th>Registered</th><th>Aadhaar XML</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="field-name">Name</td>
+        <td>{{ seller.name }}</td>
+        <td>{{ xml.name or '—' }}</td>
+        <td>
+          {% if result.name_match == 'Matched' %}<span class="chip match">&#10003; Match</span>
+          {% elif result.name_match == 'Partially Matched' %}<span class="chip partial">&#9888; Partial</span>
+          {% else %}<span class="chip mismatch">&#10007; Mismatch</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td class="field-name">Date of birth</td>
+        <td>{{ seller.dob }}</td>
+        <td>{{ xml.dob or '—' }}</td>
+        <td>
+          {% if result.dob_match == 'Matched' %}<span class="chip match">&#10003; Match</span>
+          {% elif result.dob_match == 'Partially Matched' %}<span class="chip partial">&#9888; Partial</span>
+          {% else %}<span class="chip mismatch">&#10007; Mismatch</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td class="field-name">Gender</td>
+        <td>{{ seller.gender }}</td>
+        <td>{{ xml.gender or '—' }}</td>
+        <td>
+          {% if result.gender_match == 'Matched' %}<span class="chip match">&#10003; Match</span>
+          {% elif result.gender_match == 'Partially Matched' %}<span class="chip partial">&#9888; Partial</span>
+          {% else %}<span class="chip mismatch">&#10007; Mismatch</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td class="field-name">Address</td>
+        <td>{{ seller.address }}</td>
+        <td>{{ xml.address or '—' }}</td>
+        <td>
+          {% if result.address_match == 'Matched' %}<span class="chip match">&#10003; Match</span>
+          {% elif result.address_match == 'Partially Matched' %}<span class="chip partial">&#9888; Partial</span>
+          {% else %}<span class="chip mismatch">&#10007; Mismatch</span>{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <td class="field-name">PIN code</td>
+        <td>{{ seller.pin_code }}</td>
+        <td>{{ xml.pin or '—' }}</td>
+        <td>
+          {% if result.pin_match == 'Matched' %}<span class="chip match">&#10003; Match</span>
+          {% else %}<span class="chip mismatch">&#10007; Mismatch</span>{% endif %}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title">Contact verification</div>
+  <table class="ledger">
+    <tbody>
+      <tr>
+        <td class="field-name">Mobile</td>
+        <td>{{ seller.phone }}</td>
+        <td class="hashrow">SHA-256 hash comparison</td>
+        <td>{% if result.phone_verified %}<span class="chip match">&#10003; Verified</span>{% else %}<span class="chip mismatch">&#10007; Not verified</span>{% endif %}</td>
+      </tr>
+      <tr>
+        <td class="field-name">Email</td>
+        <td>{{ seller.email }}</td>
+        <td class="hashrow">SHA-256 hash comparison</td>
+        <td>{% if result.email_verified %}<span class="chip match">&#10003; Verified</span>{% else %}<span class="chip mismatch">&#10007; Not verified</span>{% endif %}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title">Photo on file</div>
+  <div class="photo-pair">
+    <figure>
+      {% if seller.photo_path %}
+        <img src="/static/{{ seller.photo_path }}" alt="Registration photo">
+      {% else %}
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='120'><rect width='100%25' height='100%25' fill='%23EAE3D0'/></svg>" alt="No photo">
+      {% endif %}
+      <figcaption>Registration</figcaption>
+    </figure>
+    <figure>
+      {% if xml.photo_base64 %}
+        <img src="data:image/jpeg;base64,{{ xml.photo_base64 }}" alt="Aadhaar XML photo">
+      {% else %}
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='120'><rect width='100%25' height='100%25' fill='%23EAE3D0'/></svg>" alt="No photo">
+      {% endif %}
+      <figcaption>Aadhaar XML</figcaption>
+    </figure>
+  </div>
+
+  <div class="sig-block {% if xml.signature_valid %}ok{% else %}fail{% endif %}">
+    {% if xml.signature_valid %}&#128274;{% else %}&#9888;{% endif %}
+    <div>
+      <strong>UIDAI digital signature: {{ 'Valid' if xml.signature_valid else 'Not verified' }}</strong>
+      <div style="font-size:12px; opacity:0.85; margin-top:2px;">{{ xml.signature_detail }}</div>
+    </div>
+  </div>
+
+  <div class="security-note">
+    This dashboard never displays or stores an Aadhaar number — the Offline e-KYC document does not contain one. The uploaded ZIP, share code, and extracted XML were discarded after this verification ran.
+  </div>
+</div>
+
+<p style="text-align:center; margin-top:20px;">
+  <a href="/" class="btn">&larr; Back to registry</a>
+</p>
+{% endblock %}

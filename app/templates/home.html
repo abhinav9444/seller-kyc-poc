@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sellers{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="eyebrow">Registry</div>
+  <h1 class="doc-title">Sellers</h1>
+  <p class="doc-sub">All sellers registered in this proof of concept, with their current verification status.</p>
+
+  {% if sellers %}
+  <table class="home-table">
+    <thead>
+      <tr><th>Seller ID</th><th>Name</th><th>Registered</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for s in sellers %}
+      <tr>
+        <td class="hashrow">{{ s.seller_id }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.registration_date.strftime('%d %b %Y') }}</td>
+        <td><span class="status-pill {{ s.status|replace(' ', '-') }}">{{ s.status }}</span></td>
+        <td><a href="/dashboard/{{ s.seller_id }}">View &rarr;</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No sellers yet. <a href="/register">Register the first seller</a>.</div>
+  {% endif %}
+</div>
+
+<p style="text-align:center; margin-top:20px;">
+  <a href="/register" class="btn gold">+ Register a new seller</a>
+</p>
+{% endblock %}

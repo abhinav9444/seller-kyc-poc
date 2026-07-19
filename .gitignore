@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+seller_kyc.db
+secret.key
+.venv/
+venv/
+*.egg-info/
+.DS_Store
+
+# Real UIDAI certificate and any real Aadhaar test data should never be committed
+app/certs/*.cer
+!app/certs/README.txt

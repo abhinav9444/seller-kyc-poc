@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Upload Aadhaar e-KYC{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="eyebrow">Step 2 of 3 &middot; {{ seller_name }}</div>
+  <h1 class="doc-title">Upload Aadhaar Offline e-KYC</h1>
+  <p class="doc-sub">
+    Download your Offline e-KYC ZIP from
+    <a href="https://myaadhaar.uidai.gov.in/offline-ekyc" target="_blank" rel="noopener">myaadhaar.uidai.gov.in</a>
+    and upload it below along with the 4-digit share code you set during download.
+  </p>
+
+  {% if error %}<div class="error-banner">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/upload/{{ seller_id }}" enctype="multipart/form-data">
+    <div class="field">
+      <label for="ekyc_zip">Offline e-KYC ZIP file</label>
+      <input type="file" id="ekyc_zip" name="ekyc_zip" accept=".zip" required>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="mobile">Mobile number</label>
+        <input type="tel" id="mobile" name="mobile" pattern="(\+?91)?[0-9]{10}" placeholder="9876543210 or +919876543210" required>
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+    </div>
+
+    <div class="field" style="max-width: 220px;">
+      <label for="share_code">Share code</label>
+      <input type="password" id="share_code" name="share_code" pattern="[0-9]{4}" maxlength="4" placeholder="4-digit code" required>
+      <div class="hint">Used once to decrypt the ZIP in memory. Never stored.</div>
+    </div>
+
+    <button type="submit" class="btn gold">Verify seller &rarr;</button>
+  </form>
+
+  <div class="security-note">
+    The uploaded ZIP and extracted XML are held in memory only for this request and discarded immediately after parsing. This document never contains your Aadhaar number.
+  </div>
+</div>
+{% endblock %}

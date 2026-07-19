@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Register Seller{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="eyebrow">Step 1 of 3</div>
+  <h1 class="doc-title">Seller registration</h1>
+  <p class="doc-sub">Enter the details exactly as they should be matched against the Aadhaar Offline e-KYC document in step 2.</p>
+
+  {% if error %}<div class="error-banner">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/register" enctype="multipart/form-data">
+    <div class="field">
+      <label for="full_name">Full name</label>
+      <input type="text" id="full_name" name="full_name" required>
+    </div>
+
+    <div class="field">
+      <label for="dob">Date of birth</label>
+      <input type="date" id="dob" name="dob" required>
+    </div>
+
+    <div class="field">
+      <label for="gender">Gender</label>
+      <select id="gender" name="gender" required>
+        <option value="">Select</option>
+        <option value="M">Male</option>
+        <option value="F">Female</option>
+        <option value="T">Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="address">Address</label>
+      <textarea id="address" name="address" required></textarea>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="district">District</label>
+        <input type="text" id="district" name="district" required>
+      </div>
+      <div class="field">
+        <label for="state">State</label>
+        <input type="text" id="state" name="state" required>
+      </div>
+    </div>
+
+    <div class="field" style="max-width: 200px;">
+      <label for="pin_code">PIN code</label>
+      <input type="text" id="pin_code" name="pin_code" pattern="[0-9]{6}" maxlength="6" required>
+    </div>
+
+    <div class="field">
+      <label for="profile_photo">Profile photo (optional)</label>
+      <input type="file" id="profile_photo" name="profile_photo" accept="image/png,image/jpeg">
+    </div>
+
+    <button type="submit" class="btn gold">Continue to Aadhaar verification &rarr;</button>
+  </form>
+
+  <div class="security-note">
+    Personal fields are encrypted at rest. This form never asks for an Aadhaar number — verification in the next step uses UIDAI's Offline e-KYC document, which deliberately omits it.
+  </div>
+</div>
+{% endblock %}
